@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coupon Fares Premium Travel UI</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        /* Mobile Screen Simulation - Larger, more professional border */
+        .mobile-screen {
+            width: 100%;
+            max-width: 400px;
+            height: 800px;
+            box-shadow: 0 40px 60px -15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            background-color: #ffffff;
+            border-radius: 32px; /* Smoother, larger radius */
+            border: 10px solid #1f2937;
+            position: relative;
+        }
+        /* Custom scrollbar styling for a cleaner look */
+        .page-content-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        .page-content-area::-webkit-scrollbar-thumb {
+            background-color: #9ca3af;
+            border-radius: 2px;
+        }
+        .input-group input:focus {
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.3); /* Custom blue glow */
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cfBlue: '#1a73e8', // Primary Action blue
+                        cfOrange: '#f4511e', // Secondary Highlight orange
+                        cfLightBlue: '#eef3fe', // Light background accent
+                        cfAccent: '#0a429b', // Darker blue for text/icons
+                    },
+                    borderRadius: {
+                        'xl': '0.75rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+
+<div class="mobile-screen flex flex-col bg-gray-50">
+
+    <!-- JavaScript Navigation Logic (Unchanged but necessary) -->
+    <script>
+        const pages = ['login', 'signup', 'home', 'hotel_search', 'bus_search', 'train_search', 'package_search', 'search', 'detail', 'confirmation', 'profile'];
+        let currentPage = 'login'; 
+        let history = ['login']; 
+
+        function navigateTo(pageId, isBack = false) {
+            if (!pages.includes(pageId)) {
+                console.error(`Page ID "${pageId}" not found.`);
+                return;
+            }
+
+            pages.forEach(id => {
+                const pageElement = document.getElementById(id + '-page');
+                if (pageElement) {
+                    // Use opacity for smoother transition effect
+                    pageElement.classList.remove('opacity-100', 'z-10');
+                    pageElement.classList.add('opacity-0', 'hidden');
+                }
+            });
+
+            const targetPage = document.getElementById(pageId + '-page');
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                // Use a short delay to allow transition effect
+                setTimeout(() => {
+                    targetPage.classList.remove('opacity-0');
+                    targetPage.classList.add('opacity-100', 'z-10');
+                }, 50); 
+                
+                currentPage = pageId;
+
+                if (isBack) {
+                    history.pop();
+                } else {
+                    if (history[history.length - 1] !== pageId) {
+                         history.push(pageId);
+                    }
+                }
+                
+                const contentArea = targetPage.querySelector('.page-content-area');
+                if(contentArea) {
+                    contentArea.scrollTop = 0;
+                }
+            }
+        }
+
+        function goBack() {
+            if (history.length > 1) {
+                const previousPageId = history[history.length - 2];
+                navigateTo(previousPageId, true);
+            } else {
+                console.log("Cannot go back from the root page.");
+            }
+        }
+
+        function completeBooking() {
+            navigateTo('confirmation');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ensure only the login page is visible initially
+            pages.forEach(id => {
+                const pageElement = document.getElementById(id + '-page');
+                if (pageElement) {
+                     pageElement.classList.add('hidden', 'absolute', 'top-0', 'left-0', 'w-full', 'h-full', 'transition-opacity', 'duration-300');
+                }
+            });
+            navigateTo('login');
+        });
+    </script>
+
+    <!-- 1. LOGIN PAGE (Attractive, No Gradient) -->
+    <div id="login-page" class="bg-gray-50 p-6 flex flex-col justify-center items-center">
+        <div class="flex flex-col items-center mb-10 mt-12">
+            <!-- Professional Logo/Brand Area -->
+            <svg class="w-20 h-20 text-cfBlue mb-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2ZM17 13H13V17H11V13H7V11H11V7H13V11H17V13Z" fill="#1a73e8"/>
+                <path d="M17 13H13V17H11V13H7V11H11V7H13V11H17V13Z" fill="#f4511e"/>
+                <circle cx="12" cy="12" r="10" stroke="#1a73e8" stroke-width="1.5" stroke-dasharray="2 4" />
+            </svg>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Coupon Fares</h1>
+            <p class="text-gray-500 mt-2 text-sm">Your premium travel gateway.</p>
+        </div>
+
+        <!-- Login Form Card - Clean, large radius, subtle shadow -->
+        <div class="w-full bg-white p-8 rounded-3xl shadow-xl space-y-6 border border-gray-100">
+            <div class="input-group relative">
+                <input type="email" placeholder="Email Address" class="w-full p-4 border-2 border-gray-200 rounded-2xl transition duration-200 focus:border-cfBlue focus:outline-none placeholder-gray-400">
+            </div>
+            <div class="input-group relative">
+                <input type="password" placeholder="Password" class="w-full p-4 border-2 border-gray-200 rounded-2xl transition duration-200 focus:border-cfBlue focus:outline-none placeholder-gray-400">
+            </div>
+            
+            <button onclick="navigateTo('home')" class="w-full py-4 bg-cfBlue text-white font-bold rounded-2xl shadow-lg shadow-blue-300/50 hover:bg-cfAccent transition duration-200 transform hover:scale-[1.01]">
+                Secure Log In
+            </button>
+
+            <p class="text-center text-sm text-gray-500 mt-4">
+                <a href="#" class="text-cfBlue hover:underline font-medium">Forgot Password?</a>
+            </p>
+        </div>
+        
+        <!-- Divider for Sign Up -->
+        <div class="w-full mt-8 flex flex-col items-center">
+            <p class="text-sm text-gray-500 mb-4">Don't have an account?</p>
+            <button onclick="navigateTo('signup')" class="w-full max-w-sm py-4 text-cfOrange font-bold rounded-2xl border-2 border-cfOrange bg-white shadow-md hover:bg-orange-50 transition duration-150">
+                Sign Up Now
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. SIGN UP PAGE -->
+    <div id="signup-page" class="bg-gray-50 p-6 flex flex-col justify-center items-center">
+        
+        <div class="flex flex-col items-center mb-6 mt-12">
+            <h2 class="text-3xl font-bold text-gray-900">Create Account</h2>
+            <p class="text-gray-500 text-sm mt-2">Join us for exclusive deals.</p>
+        </div>
+
+        <!-- Sign Up Form Card -->
+        <div class="w-full bg-white p-8 rounded-3xl shadow-xl space-y-5 border border-gray-100">
+            <div class="input-group"><input type="text" placeholder="Full Name" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none"></div>
+            <div class="input-group"><input type="email" placeholder="Email Address" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none"></div>
+            <div class="input-group"><input type="password" placeholder="Password" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none"></div>
+            
+            <label class="flex items-center text-sm text-gray-600 pt-2">
+                <input type="checkbox" class="h-5 w-5 text-cfBlue border-gray-300 rounded-md focus:ring-cfBlue mr-3">
+                I accept the terms and privacy policy.
+            </label>
+            
+            <button onclick="navigateTo('home')" class="w-full py-4 bg-cfOrange text-white font-bold rounded-2xl shadow-lg shadow-orange-300/50 hover:bg-orange-600 transition duration-200">
+                Register
+            </button>
+
+            <p class="text-center text-sm text-gray-500">
+                Already a member? 
+                <a href="#" onclick="navigateTo('login')" class="text-cfBlue hover:underline font-medium">Log In Here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 3. HOME / DASHBOARD PAGE -->
+    <div id="home-page" class="flex flex-col">
+
+        <!-- Header - Premium Curved Look -->
+        <div class="relative bg-cfBlue pb-12 rounded-b-3xl shadow-xl">
+            <div class="p-6 pt-8 text-white">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-extrabold tracking-tight">Coupon Fares</h1>
+                    <!-- Profile Button with SVG -->
+                    <button onclick="navigateTo('profile')" class="p-3 rounded-full bg-white/20 hover:bg-white/30 transition shadow-inner">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </button>
+                </div>
+                <p class="text-lg font-medium opacity-90">Welcome back, John!</p>
+            </div>
+            
+            <!-- Search Input (Floating within the header area) -->
+            <div class="absolute bottom-[-20px] left-0 right-0 px-6">
+                <div class="flex items-center bg-white rounded-2xl shadow-2xl p-4 text-gray-600 border border-gray-100">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" placeholder="Search destinations, deals..." class="bg-white ml-3 w-full focus:outline-none placeholder-gray-400 text-gray-800">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="page-content-area flex-1 overflow-y-auto pt-8 p-4 space-y-8 bg-gray-50">
+
+            <!-- Booking Tabs/Services - Polished Grid -->
+            <div class="bg-white p-5 rounded-3xl shadow-lg grid grid-cols-5 gap-3 border border-gray-100">
+                
+                <!-- Service Icon Function -->
+                <script>
+                    const serviceIcon = (iconSvg, color, label, pageId) => `
+                        <div class="flex flex-col items-center space-y-1 group cursor-pointer" onclick="navigateTo('${pageId}')">
+                            <button class="p-3 rounded-2xl ${color} group-hover:bg-opacity-80 transition transform group-hover:scale-105 shadow-md">
+                                ${iconSvg}
+                            </button>
+                            <span class="text-xs font-semibold text-gray-700">${label}</span>
+                        </div>
+                    `;
+                </script>
+                
+                <!-- Flights -->
+                <div class="flex flex-col items-center space-y-1 group cursor-pointer" onclick="navigateTo('search')">
+                    <button class="p-3 rounded-2xl bg-red-100 text-cfOrange group-hover:bg-red-200 transition transform group-hover:scale-105 shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    </button>
+                    <span class="text-xs font-semibold text-gray-700">Flights</span>
+                </div>
+                <!-- Hotels -->
+                <div class="flex flex-col items-center space-y-1 group cursor-pointer" onclick="navigateTo('hotel_search')">
+                    <button class="p-3 rounded-2xl bg-blue-100 text-cfBlue group-hover:bg-blue-200 transition transform group-hover:scale-105 shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-3a1 1 0 011-1h2a1 1 0 011 1v3"></path></svg>
+                    </button>
+                    <span class="text-xs font-semibold text-gray-700">Hotels</span>
+                </div>
+                <!-- Bus -->
+                 <div class="flex flex-col items-center space-y-1 group cursor-pointer" onclick="navigateTo('bus_search')">
+                    <button class="p-3 rounded-2xl bg-green-100 text-green-600 group-hover:bg-green-200 transition transform group-hover:scale-105 shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657V18a2 2 0 01-2 2H8a2 2 0 01-2-2v-1.343m11.314 0H18m-2.828 0h-2.121m0 0V9m0-6h1.343a2 2 0 011.828 1.134l.794 1.588a2 2 0 01-.117 1.954L18 11M8 11l-2.022 3.033A2 2 0 005.172 15M10 20h4a2 2 0 002-2v-3.343"></path></svg>
+                    </button>
+                    <span class="text-xs font-semibold text-gray-700">Bus</span>
+                </div>
+                <!-- Train -->
+                <div class="flex flex-col items-center space-y-1 group cursor-pointer" onclick="navigateTo('train_search')">
+                    <button class="p-3 rounded-2xl bg-purple-100 text-purple-600 group-hover:bg-purple-200 transition transform group-hover:scale-105 shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </button>
+                    <span class="text-xs font-semibold text-gray-700">Train</span>
+                </div>
+                <!-- Packages -->
+                <div class="flex flex-col items-center space-y-1 group cursor-pointer" onclick="navigateTo('package_search')">
+                    <button class="p-3 rounded-2xl bg-orange-100 text-cfOrange group-hover:bg-orange-200 transition transform group-hover:scale-105 shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                    </button>
+                    <span class="text-xs font-semibold text-gray-700">Packages</span>
+                </div>
+            </div>
+
+            <!-- Current Promotions - High-Impact Cards -->
+            <h2 class="text-xl font-bold text-gray-900 px-2">Featured Promotions</h2>
+            <div class="space-y-4">
+                <!-- Promo Card 1 - Europe Flight Sale -->
+                <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex transform hover:scale-[1.01] transition duration-300 border-l-8 border-cfOrange">
+                    <img src="https://placehold.co/120x100/f4511e/ffffff?text=FLIGHT+SALE" alt="Flight promotion" class="h-28 w-1/3 object-cover">
+                    <div class="p-4 flex-1">
+                        <p class="text-lg font-extrabold text-cfOrange">Flat 20% OFF</p>
+                        <p class="text-sm font-semibold text-gray-800">Spring Europe Flights</p>
+                        <button class="mt-1 text-xs text-cfBlue font-bold hover:underline">Claim Deal &rarr;</button>
+                    </div>
+                </div>
+                <!-- Promo Card 2 - Hotel Upgrade -->
+                <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex transform hover:scale-[1.01] transition duration-300 border-l-8 border-cfBlue">
+                    <img src="https://placehold.co/120x100/1a73e8/ffffff?text=HOTEL+STAY" alt="Hotel promotion" class="h-28 w-1/3 object-cover">
+                    <div class="p-4 flex-1">
+                        <p class="text-lg font-extrabold text-cfBlue">3rd Night Free</p>
+                        <p class="text-sm font-semibold text-gray-800">Luxury Hotel Stays</p>
+                        <button class="mt-1 text-xs text-cfOrange font-bold hover:underline">Book Now &rarr;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookings -->
+             <h2 class="text-xl font-bold text-gray-900 px-2">Your Trips</h2>
+             <div class="bg-white p-5 rounded-3xl shadow-lg space-y-4 border border-gray-100">
+                <div class="flex justify-between items-center pb-3 border-b border-gray-100">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl text-red-500">✈️</span>
+                        <div>
+                            <p class="font-bold text-gray-800">Flight to Tokyo</p>
+                            <p class="text-xs text-gray-500">Mar 15, 2026 | GA101</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-green-700 px-3 py-1 rounded-full bg-green-100">CONFIRMED</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl text-blue-500">🏨</span>
+                        <div>
+                            <p class="font-bold text-gray-800">Hotel in Paris</p>
+                            <p class="text-xs text-gray-500">Apr 2, 2026 | Room 405</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-orange-700 px-3 py-1 rounded-full bg-orange-100">PENDING</span>
+                </div>
+             </div>
+        </div>
+    </div>
+
+    <!-- 4. FLIGHT/GENERAL SEARCH RESULTS PAGE (Used by all searches for consistency) -->
+    <div id="search-page" class="flex flex-col">
+        <!-- Header -->
+        <div class="p-4 bg-white shadow-lg flex items-center border-b border-gray-100">
+            <button onclick="goBack()" class="text-gray-600 p-2 rounded-full hover:bg-gray-100 transition">&larr;</button>
+            <div class="flex-1 ml-4">
+                <p class="text-sm text-gray-500">Flight Results</p>
+                <h2 class="text-xl font-bold text-gray-900">JFK &rarr; LHR</h2>
+            </div>
+            <button class="text-cfBlue font-bold text-sm flex items-center space-x-1 p-2 rounded-lg hover:bg-blue-50">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                <span>Filter</span>
+            </button>
+        </div>
+        <!-- Content Area... -->
+        <div class="page-content-area flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+             <h3 class="text-lg font-semibold text-gray-700">12 Options Found (20 Feb 2026)</h3>
+
+            <!-- Result Card 1 - Highlighted -->
+            <div onclick="navigateTo('detail')" class="bg-white p-5 rounded-3xl shadow-xl border-l-4 border-cfOrange hover:shadow-2xl transition duration-200 cursor-pointer">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-2xl font-extrabold text-cfBlue">$450</h4>
+                    <span class="text-sm font-bold text-gray-700 px-3 py-1 bg-gray-100 rounded-full">Economy</span>
+                </div>
+                
+                <div class="flex justify-between items-center text-gray-800">
+                    <div class="text-center">
+                        <p class="font-bold text-xl">09:30</p>
+                        <p class="text-sm text-gray-500">JFK</p>
+                    </div>
+                    <div class="flex-1 text-center border-t-2 border-dashed border-gray-200 mx-3 pt-1">
+                        <p class="text-xs font-semibold text-red-600">Direct</p>
+                        <p class="text-xs text-gray-500">7h 00m</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="font-bold text-xl">16:30</p>
+                        <p class="text-sm text-gray-500">LHR</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 flex items-center space-x-2 text-sm text-gray-600 border-t pt-3 border-gray-100">
+                    <span class="text-xl">🛫</span>
+                    <p class="font-semibold">Global Airlines - GA101</p>
+                </div>
+            </div>
+
+            <!-- Result Card 2 -->
+             <div onclick="navigateTo('detail')" class="bg-white p-5 rounded-3xl shadow-lg border border-gray-100 hover:shadow-xl transition duration-200 cursor-pointer">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-2xl font-extrabold text-cfBlue">$380</h4>
+                    <span class="text-sm font-bold text-gray-700 px-3 py-1 bg-gray-100 rounded-full">Basic</span>
+                </div>
+                <div class="flex justify-between items-center text-gray-800">
+                    <div class="text-center">
+                        <p class="font-bold text-xl">14:00</p>
+                        <p class="text-sm text-gray-500">JFK</p>
+                    </div>
+                    <div class="flex-1 text-center border-t-2 border-dashed border-gray-200 mx-3 pt-1">
+                        <p class="text-xs font-semibold text-orange-600">1 Stop</p>
+                        <p class="text-xs text-gray-500">9h 45m</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="font-bold text-xl">00:45</p>
+                        <p class="text-sm text-gray-500">LHR</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center space-x-2 text-sm text-gray-600 border-t pt-3 border-gray-100">
+                    <span class="text-xl">✈️</span>
+                    <p class="font-semibold">Budget Fly - BF707</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. HOTEL SEARCH PAGE (Consistent Form Design) -->
+    <div id="hotel_search-page" class="flex flex-col">
+        <div class="p-4 bg-cfBlue shadow-lg flex items-center">
+            <button onclick="goBack()" class="text-white p-2 rounded-full hover:bg-blue-700 transition">&larr;</button>
+            <h2 class="text-xl font-bold text-white flex-1 ml-4">Find Hotels</h2>
+        </div>
+        <div class="page-content-area flex-1 overflow-y-auto p-6 space-y-8 bg-gray-50">
+            <div class="bg-white p-6 rounded-3xl shadow-2xl space-y-5 border border-gray-100">
+                <input type="text" placeholder="City or Destination (e.g., Paris)" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="date" value="2026-04-10" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+                    <input type="date" value="2026-04-15" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+                </div>
+                <input type="text" placeholder="2 Guests, 1 Room" value="2 Guests, 1 Room" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+            </div>
+            <button onclick="navigateTo('search')" class="w-full py-5 bg-cfOrange text-white font-bold rounded-2xl shadow-xl shadow-orange-300/50 hover:bg-orange-600 transition">
+                Search 80,000+ Hotels
+            </button>
+        </div>
+    </div>
+
+    <!-- 6. BUS SEARCH PAGE -->
+    <div id="bus_search-page" class="flex flex-col">
+        <div class="p-4 bg-cfOrange shadow-lg flex items-center">
+            <button onclick="goBack()" class="text-white p-2 rounded-full hover:bg-orange-600 transition">&larr;</button>
+            <h2 class="text-xl font-bold text-white flex-1 ml-4">Book Bus Tickets</h2>
+        </div>
+        <div class="page-content-area flex-1 overflow-y-auto p-6 space-y-8 bg-gray-50">
+            <div class="bg-white p-6 rounded-3xl shadow-2xl space-y-5 border border-gray-100">
+                <input type="text" placeholder="From City/Station" value="New Delhi" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+                <input type="text" placeholder="To City/Station" value="Jaipur" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+                <input type="date" value="2026-05-20" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+                <input type="number" placeholder="Number of Passengers" value="1" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+            </div>
+            <button onclick="navigateTo('search')" class="w-full py-5 bg-cfBlue text-white font-bold rounded-2xl shadow-xl shadow-blue-300/50 hover:bg-cfAccent transition">
+                Find Bus Routes
+            </button>
+        </div>
+    </div>
+
+    <!-- 7. TRAIN SEARCH PAGE -->
+    <div id="train_search-page" class="flex flex-col">
+        <div class="p-4 bg-cfBlue shadow-lg flex items-center">
+            <button onclick="goBack()" class="text-white p-2 rounded-full hover:bg-blue-700 transition">&larr;</button>
+            <h2 class="text-xl font-bold text-white flex-1 ml-4">Book Train Tickets</h2>
+        </div>
+        <div class="page-content-area flex-1 overflow-y-auto p-6 space-y-8 bg-gray-50">
+             <div class="bg-white p-6 rounded-3xl shadow-2xl space-y-5 border border-gray-100">
+                <input type="text" placeholder="Departure Station Code" value="NDLS" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+                <input type="text" placeholder="Arrival Station Code" value="BCT" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+                <input type="date" value="2026-06-01" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none">
+                <select class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfOrange focus:outline-none appearance-none bg-white">
+                    <option class="text-gray-500">Select Travel Class</option>
+                    <option>First Class (AC)</option>
+                    <option>Second Class (Sleeper)</option>
+                    <option>Chair Car</option>
+                </select>
+            </div>
+            <button onclick="navigateTo('search')" class="w-full py-5 bg-cfOrange text-white font-bold rounded-2xl shadow-xl shadow-orange-300/50 hover:bg-orange-600 transition">
+                Search Rail Tickets
+            </button>
+        </div>
+    </div>
+
+    <!-- 8. HOLIDAY PACKAGES PAGE -->
+    <div id="package_search-page" class="flex flex-col">
+        <div class="p-4 bg-cfOrange shadow-lg flex items-center">
+            <button onclick="goBack()" class="text-white p-2 rounded-full hover:bg-orange-600 transition">&larr;</button>
+            <h2 class="text-xl font-bold text-white flex-1 ml-4">Curated Packages</h2>
+        </div>
+        <div class="page-content-area flex-1 overflow-y-auto p-6 space-y-8 bg-gray-50">
+             <div class="bg-white p-6 rounded-3xl shadow-2xl space-y-5 border border-gray-100">
+                <input type="text" placeholder="Desired Destination (e.g., Maldives)" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" placeholder="Duration (Nights)" value="7" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+                    <input type="number" placeholder="Adults" value="2" class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none">
+                </div>
+                <select class="w-full p-4 border-2 border-gray-200 rounded-2xl focus:border-cfBlue focus:outline-none appearance-none bg-white">
+                    <option class="text-gray-500">Select Package Type</option>
+                    <option>All Inclusive</option>
+                    <option>Flights + Hotel</option>
+                    <option>Hotel Only</option>
+                </select>
+            </div>
+            <button onclick="navigateTo('search')" class="w-full py-5 bg-cfBlue text-white font-bold rounded-2xl shadow-xl shadow-blue-300/50 hover:bg-cfAccent transition">
+                Explore Packages
+            </button>
+        </div>
+    </div>
+
+    <!-- 9. MY PROFILE PAGE -->
+    <div id="profile-page" class="flex flex-col">
+
+        <!-- Header -->
+        <div class="p-4 bg-white shadow-lg flex items-center border-b border-gray-100">
+            <button onclick="goBack()" class="text-gray-600 p-2 rounded-full hover:bg-gray-100 transition">&larr;</button>
+            <h2 class="text-xl font-bold text-gray-900 flex-1 ml-4">My Account</h2>
+            <button onclick="console.log('Edit Profile')" class="text-cfOrange font-bold text-sm hover:underline">Edit</button>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="page-content-area flex-1 overflow-y-auto p-6 space-y-8 bg-gray-50">
+
+            <!-- User Info Card -->
+            <div class="bg-white p-6 rounded-3xl shadow-xl flex items-center space-x-4 border-t-8 border-cfBlue">
+                <!-- Avatar -->
+                <div class="w-16 h-16 bg-cfOrange/20 rounded-full flex items-center justify-center text-2xl font-bold text-cfOrange border-2 border-cfOrange">JS</div>
+                <div>
+                    <p class="text-xl font-extrabold text-gray-900">John Smith</p>
+                    <p class="text-sm text-gray-500">Traveler since 2024</p>
+                </div>
+            </div>
+
+            <!-- Settings/Actions -->
+            <div class="bg-white rounded-3xl shadow-xl divide-y divide-gray-100 border border-gray-100">
+                <div class="p-4 flex justify-between items-center hover:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-6 h-6 text-cfBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                        <span class="text-gray-800 font-medium">Payment Methods</span>
+                    </div>
+                    <span class="text-xl text-gray-400">&gt;</span>
+                </div>
+                <div class="p-4 flex justify-between items-center hover:bg-gray-50 cursor-pointer">
+                     <div class="flex items-center space-x-3">
+                        <svg class="w-6 h-6 text-cfBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.404L4 17h5m6 0v2a3 3 0 11-6 0v-2m6 0H9"></path></svg>
+                        <span class="text-gray-800 font-medium">Notifications</span>
+                    </div>
+                    <span class="text-xl text-gray-400">&gt;</span>
+                </div>
+                <div class="p-4 flex justify-between items-center hover:bg-gray-50 cursor-pointer">
+                     <div class="flex items-center space-x-3">
+                        <svg class="w-6 h-6 text-cfBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path></svg>
+                        <span class="text-gray-800 font-medium">Coupon Wallet</span>
+                    </div>
+                    <span class="text-xl text-gray-400">&gt;</span>
+                </div>
+            </div>
+
+            <!-- Logout -->
+            <button onclick="navigateTo('login')" class="w-full py-4 bg-white text-red-600 font-bold rounded-2xl border border-red-300 shadow-md hover:bg-red-50 transition">
+                Log Out
+            </button>
+        </div>
+    </div>
+
+    <!-- 10. DETAIL PAGE (Flight Details & Booking) -->
+    <div id="detail-page" class="flex flex-col">
+        <!-- Header -->
+        <div class="p-4 bg-white shadow-lg flex items-center border-b border-gray-100">
+            <button onclick="goBack()" class="text-gray-600 p-2 rounded-full hover:bg-gray-100 transition">&larr;</button>
+            <h2 class="text-xl font-bold text-gray-900 flex-1 ml-4">Confirm Booking</h2>
+        </div>
+        <!-- Main Content Area -->
+        <div class="page-content-area flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50">
+            <div class="bg-white p-5 rounded-3xl shadow-xl border-l-8 border-cfOrange">
+                <h3 class="text-lg font-bold text-gray-900 mb-3">Global Airlines GA101</h3>
+                <div class="grid grid-cols-3 gap-2 text-sm">
+                    <div><p class="text-gray-500">Departure</p><p class="font-extrabold text-lg">09:30 JFK</p></div>
+                    <div><p class="text-gray-500">Arrival</p><p class="font-extrabold text-lg">16:30 LHR</p></div>
+                    <div><p class="text-gray-500">Duration</p><p class="font-extrabold text-lg">7h 00m</p></div>
+                </div>
+                <p class="mt-4 text-xs text-red-600 font-medium bg-red-50 p-2 rounded-lg">✅ Direct Flight | Includes 1 check-in bag.</p>
+            </div>
+            <div class="bg-white p-5 rounded-3xl shadow-lg">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Traveler Information</h3>
+                <div class="space-y-4">
+                    <input type="text" placeholder="Full Name (as per ID)" value="John Smith" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-cfBlue focus:outline-none">
+                    <input type="text" placeholder="Passport / ID Number" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-cfBlue focus:outline-none">
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-3xl shadow-lg">
+                <h3 class="text-lg font-bold text-gray-800 mb-2">Price Breakdown</h3>
+                <div class="space-y-2 text-sm pt-2">
+                    <div class="flex justify-between text-gray-600"><span>Base Fare</span><span>$400.00</span></div>
+                    <div class="flex justify-between text-gray-600"><span>Taxes & Fees</span><span>$50.00</span></div>
+                    <div class="flex justify-between font-extrabold text-xl pt-3 border-t-2 border-dashed border-gray-100">
+                        <span>Grand Total</span>
+                        <span class="text-cfBlue">$450.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Sticky Footer Button -->
+        <div class="p-4 bg-white shadow-t-2xl border-t border-gray-100 sticky bottom-0">
+            <button onclick="completeBooking()" class="w-full py-4 bg-cfOrange text-white font-semibold text-lg rounded-2xl shadow-2xl shadow-orange-300/50 hover:bg-orange-600 transition duration-150 transform hover:scale-[1.005]">
+                Confirm & Pay $450
+            </button>
+        </div>
+    </div>
+
+    <!-- 11. CONFIRMATION PAGE -->
+    <div id="confirmation-page" class="bg-cfBlue p-6 flex flex-col justify-center items-center">
+        
+        <div class="bg-white rounded-3xl p-8 w-full shadow-2xl text-center">
+            <div class="text-green-500 text-6xl mb-6 bg-green-100 p-3 rounded-full inline-block shadow-inner">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Booking Success!</h1>
+            <p class="text-gray-600 mb-8">
+                Your ticket has been confirmed. A detailed e-ticket is on its way to your email.
+            </p>
+
+            <div class="bg-cfLightBlue text-cfAccent p-4 rounded-2xl w-full mb-10 border-l-4 border-cfBlue">
+                <p class="font-semibold text-sm">Confirmation ID:</p>
+                <p class="text-2xl font-extrabold tracking-wider mt-1">XN5G8-45A</p>
+            </div>
+
+            <button onclick="navigateTo('home')" class="w-full py-4 bg-cfOrange text-white font-bold rounded-2xl shadow-lg shadow-orange-300/50 hover:bg-orange-600 transition duration-150">
+                Back to Home
+            </button>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
